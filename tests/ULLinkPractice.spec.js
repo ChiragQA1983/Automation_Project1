@@ -1,14 +1,15 @@
-import {test} from '@playwright/test';
 
+import { test } from '@playwright/test';
 import ULLinkPractice from '../Pages/ULLinkPractice';
 
-test("Validation of ULLinks", async({page})=>{
+test('Validation of ULLinks', async ({ page }) => {
 
-const ullinks=new ULLinkPractice(page);
+    const links = new ULLinkPractice(page);
 
-await ullinks.goto();
+    await links.goto();
 
-await ullinks.courseullinksvalidation();
-await ullinks.newtaburlvalidation();
+    await links.courseullinksvalidation();
 
-})
+    await links.newtaburlvalidation();
+
+});

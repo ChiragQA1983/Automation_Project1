@@ -1,44 +1,89 @@
-import{expect} from '@playwright/test';
 
-export default class UpcomingBatch
-{
-  constructor(page)
-  {
-     this.page=page;
-     this.onlinetrainings=page.getByRole("link",{name:'Online Trainings'});
-     this.UpcomingBatchlink = page.getByRole('link', {name: 'Upcoming Batches'}).first();
-     this.Enrollnow=page.locator("//a[@class='btn btn-primary btn-sm']");
-     this.cardcontainer = page.locator('.pricing-card:visible');
-     this.pricingtitle=page.locator("")
+import { expect } from '@playwright/test';
 
-  }
-async goto()
-{
-        await this.page.goto("https://testautomationpractice.blogspot.com/")
-}
+export default class UpcomingBatch {
 
-async validateupcomingbatch()
-{
-      await this.onlinetrainings.click();
+    constructor(page) {
+        this.page = page;
 
-await this.UpcomingBatchlink.click();
+        this.onlinetrainings = page.getByRole("link", {
+            name: "Online Trainings"
+        });
 
-await this.Enrollnow.scrollIntoViewIfNeeded();
+        this.UpcomingBatchlink = page.getByRole("link", {
+            name: "Upcoming Batches"
+        }).first();
 
-await this.Enrollnow.click();
+        // Upcoming Batches section
+        this.batchSection = page.locator("#batches");
 
-await this.page.waitForLoadState('networkidle');
+        // Section heading
+        this.batchHeading = this.batchSection.getByRole("heading", {
+            name: "Join Our Next Batch"
+        });
 
-this.cardcontainer = this.page.locator('.pricing-card:visible');
+        // Actual data rows, excluding the table header
+        this.batchRows = this.batchSection.locator("table tbody tr");
 
-await expect(this.cardcontainer).toHaveCount(2);
+        // Locate the specific batch row
+        this.playwrightBatch = this.batchRows.filter({
+            hasText: "AI Powered Playwright with JS/TS"
+        });
+    }
 
-await expect(this.cardcontainer.first()).toBeVisible();
+    async goto() {
+        await this.page.goto(
+            "https://testautomationpractice.blogspot.com/"
+        );
+    }
 
-await expect(this.cardcontainer.nth(0)).toContainText('International');
+    async validateupcomingbatch() {
 
-await expect(this.cardcontainer.nth(1)).toContainText('India');
-  
-}
+        // Step 1: Navigate to Pavan Online Trainings
+        await Promise.all([
+            this.page.waitForURL(
+                /pavanonlinetrainings\.com/,
+                { waitUntil: "domcontentloaded" }
+            ),
+            this.onlinetrainings.click()
+        ]);
 
+        // Step 2: Click Upcoming Batches
+        await expect(this.UpcomingBatchlink).toBeVisible();
+        await this.UpcomingBatchlink.click();
+
+        // Step 3: Validate section heading
+        await expect(this.batchHeading).toBeVisible();
+
+        // Step 4: Validate total batch count
+        await expect(this.batchRows).toHaveCount(1);
+
+        const totalBatches = await this.batchRows.count();
+
+        console.log("Total Upcoming Batches:", totalBatches);
+
+        // Step 5: Validate the specific course row
+        await expect(this.playwrightBatch).toHaveCount(1);
+
+        await expect(this.playwrightBatch).toContainText(
+            "AI Powered Playwright with JS/TS"
+        );
+
+        // Step 6: Validate batch details within the same row
+        await expect(this.playwrightBatch).toContainText("TBA");
+        await expect(this.playwrightBatch).toContainText("3 Months");
+        await expect(this.playwrightBatch).toContainText("Pavan");
+
+        // Step 7: Validate Enroll Now link
+        const enrollButton = this.playwrightBatch.getByRole("link", {
+            name: "Enroll Now"
+        });
+
+        await expect(enrollButton).toBeVisible();
+
+        console.log("PASS: Upcoming Batches section is visible.");
+        console.log("PASS: Total batch count validated.");
+        console.log("PASS: Course details validated.");
+        console.log("PASS: Enroll Now link is visible.");
+    }
 }

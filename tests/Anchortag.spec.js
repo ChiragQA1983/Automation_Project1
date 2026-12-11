@@ -1,13 +1,15 @@
-import{test} from '@playwright/test';
 
-import Anchortag from '../Pages/Anchortag';
+import { test } from "@playwright/test";
 
-test("Validation and Prints Anchortags", async({page})=>{
+import Anchortag from "../Pages/Anchortag";
 
-    const anchortag=new Anchortag(page);
+
+test("Validation and Prints Anchortags", async ({ page }) => {
+
+    const anchortag = new Anchortag(page);
 
     await anchortag.goto();
 
     await anchortag.Anchortagvalidation();
 
-})
+});

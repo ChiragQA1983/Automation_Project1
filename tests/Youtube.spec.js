@@ -1,11 +1,13 @@
-import{test} from '@playwright/test';
 
+import { test } from '@playwright/test';
 import YoutubePage from '../Pages/YoutubePage';
 
-test("Youtube link navigation check", async({page})=>{
+test("Youtube link navigation check", async ({ page }) => {
 
-    const youtube=new YoutubePage(page);
+    const youtube = new YoutubePage(page);
+
     await youtube.goto();
+
     await youtube.YoutubelinkNavigationcheck();
 
-})
+});

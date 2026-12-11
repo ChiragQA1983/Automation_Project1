@@ -1,11 +1,14 @@
-import{test} from '@playwright/test';
 
-import ULLinksValidation from '../Pages/ULLinksValidation';
+import { test } from "@playwright/test";
 
-test("Validation of Anchor Tag Count and Print Texts", async({page})=>{
+import ULLinksValidation from "../Pages/ULLinksValidation";
 
-const ullinksvalidation=new ULLinksValidation(page);
+test("Validation of Anchor Tag Count and Print Texts", async ({ page }) => {
 
-await ullinksvalidation.goto();
-await ullinksvalidation.AnchorLinksValidation();
-})
+    const links = new ULLinksValidation(page);
+
+    await links.goto();
+
+    await links.AnchorLinksValidation();
+
+});

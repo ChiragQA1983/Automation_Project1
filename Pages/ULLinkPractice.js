@@ -1,74 +1,69 @@
-import { expect } from "@playwright/test";
 
-export default class ULLinkPractice
-{
- constructor(page)
- {
-    this.page=page;
-    this.coursecontainer=page.locator("//div[@class='container container-fluid']//li");
-    this.githublink= this.coursecontainer.filter({ hasText: "GitHub" });
-    
- }
+import { expect } from '@playwright/test';
 
-async goto()
-{
-    await this.page.goto("https://elementalselenium.com/");
-}
+export default class ULLinkPractice {
 
-async courseullinksvalidation()
-{
- const totalcount=await this.coursecontainer.count();
- console.log("Total UL Links Count:",totalcount); 
- await expect(totalcount).toBe(7);
- 
+    constructor(page) {
+        this.page = page;
 
-let found=false;
+        // Footer navigation list items
+        this.coursecontainer = page.locator("footer nav li");
 
- for(let i=0; i<totalcount; i++)
-    {
-     const total=await this.coursecontainer.nth(i).textContent();
-     console.log(`LINKS ${i+1}: ${total}`);
-
-  if(total?.trim()==="GitHub")
-   {
-       found=true;
-       console.log("GitHub is Found");
-       break;
-       
-   }    
-    
-    }
-    await expect(found).toBeTruthy();
-
-}
-  async newtaburlvalidation()
-{
-    // Find the container containing GitHub
-    const githubContainer =
-        this.coursecontainer.filter({
+        // GitHub list item
+        this.githublink = this.coursecontainer.filter({
             hasText: "GitHub"
         });
+    }
 
-    // Find anchor tag inside that container
-    const githubLink =
-        githubContainer.locator("a");
+    async goto() {
+        await this.page.goto("https://elementalselenium.com/", {
+            waitUntil: "domcontentloaded"
+        });
+    }
 
-    // Print href
-    const href =
-        await githubLink.getAttribute("href");
+    async courseullinksvalidation() {
 
-    console.log(
-        "GitHub href:",
-        href
-    );
+        // Validate total footer navigation links
+        await expect(this.coursecontainer).toHaveCount(7);
 
-    // Validate href directly
-    expect(href).toBe(
-        "https://github.com/saucelabs/elemental-next"
-    );
+        const totalcount = await this.coursecontainer.count();
 
-    console.log(
-        "GitHub href validation passed"
-    );
-}
+        console.log("Total UL Links Count:", totalcount);
+
+        // Print all footer navigation links
+        for (let i = 0; i < totalcount; i++) {
+
+            const linkText = (
+                await this.coursecontainer.nth(i).innerText()
+            ).trim();
+
+            console.log(`LINK ${i + 1}: ${linkText}`);
+        }
+
+        // Validate GitHub link exists
+        await expect(this.githublink).toHaveCount(1);
+
+        console.log("PASS: GitHub link found.");
+    }
+
+    async newtaburlvalidation() {
+
+        // Locate GitHub anchor
+        const githubLink = this.githublink.getByRole("link", {
+            name: "GitHub",
+            exact: true
+        });
+
+        // Get href
+        const href = await githubLink.getAttribute("href");
+
+        console.log("GitHub href:", href);
+
+        // Validate URL
+        expect(href).toBe(
+            "https://github.com/saucelabs/elemental-next"
+        );
+
+        console.log("PASS: GitHub href validation completed.");
+    }
 }

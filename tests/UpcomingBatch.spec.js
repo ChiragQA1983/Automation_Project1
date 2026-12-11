@@ -1,13 +1,13 @@
-import{test} from '@playwright/test';
 
+import { test } from '@playwright/test';
 import UpcomingBatch from '../Pages/UpcomingBatch';
 
-test("Validate the Upcoming Batch Button Contain the Count", async({page})=>{
+test('Validate the Upcoming Batch Count and Details', async ({ page }) => {
 
+    const upcomingbatch = new UpcomingBatch(page);
 
-const upcomingbatch=new UpcomingBatch(page);
+    await upcomingbatch.goto();
 
-await upcomingbatch.goto();
-await upcomingbatch.validateupcomingbatch();
+    await upcomingbatch.validateupcomingbatch();
 
-})
+});

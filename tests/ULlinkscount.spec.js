@@ -1,14 +1,15 @@
-import {test} from '@playwright/test';
 
-import ULlinkscount from '../Pages/ULlinkscount';
+import { test } from "@playwright/test";
+
+import ULlinkscount from "../Pages/ULlinkscount";
 
 
-test("Validate the ULlinkscounts", async({page})=>{
+test("Validate the ULlinkscounts", async ({ page }) => {
 
-const ullinkscount=new ULlinkscount(page);
+    const links = new ULlinkscount(page);
 
-await ullinkscount.goto();
+    await links.goto();
 
-await ullinkscount.validatetheullinks();
+    await links.validatetheullinks();
 
-})
+});
