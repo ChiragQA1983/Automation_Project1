@@ -1,63 +1,100 @@
+
 import { expect } from "@playwright/test";
 
 export default class AjaxPageLink {
 
-    constructor(page) {
+    
+constructor(page) {
 
-        this.page = page;
+    this.page = page;
 
-        // Locators
-        this.headingtext = page.getByRole('heading', { name: 'Hidden Elements & AJAX' });
+    this.headingtext = page.getByRole('heading', {
+        name: 'Hidden Elements & AJAX'
+    });
 
-        this.inputbox1 = page.locator("//input[@id='input1']").first();
+    // Use accessible name to identify the correct input
+    this.inputbox1 = page.getByRole('textbox', {
+        name: 'Input Box 1:'
+    });
 
-        this.inputbox2 = page.locator("//input[@id='input2']").first();
+    this.inputbox2 = page.locator("#input2").first();
 
-        this.toggleinputbutton = page.locator('#toggleInput');
+    this.toggleinputbutton = page.locator("#toggleInput");
 
-        this.statusmsg = page.locator('#statusLabel');
+    this.statusmsg = page.locator("#statusLabel");
+
+    page.on('requestfailed', request => {
+    console.log(
+        'FAILED REQUEST:',
+        request.url(),
+        request.failure()?.errorText
+    );
+});
+
+page.on('response', response => {
+    if (response.status() >= 400) {
+        console.log(
+            'HTTP ERROR:',
+            response.status(),
+            response.url()
+        );
     }
+});
+}
 
     // Launch URL
     async goto() {
 
-        await this.page.goto('https://testautomationpractice.blogspot.com/p/gui-elements-ajax-hidden.html');
+        await this.page.goto(
+            'https://testautomationpractice.blogspot.com/p/gui-elements-ajax-hidden.html',
+            { waitUntil: 'domcontentloaded' }
+        );
 
     }
 
-    // Complete Validation
     async hiddenElementValidation() {
 
-        // Verify heading
-        await expect(this.headingtext).toContainText('Hidden Elements & AJAX');
+    await expect(this.headingtext).toBeVisible();
 
-        // Fill Input Box 1
-        await this.inputbox1.fill('Chirag');
+    // Step 1: Fill Input Box 1
+    await this.inputbox1.fill('Chirag');
 
-        // Verify initial status
-        await expect(this.statusmsg).toContainText('Ready');
+    await expect(this.statusmsg).toContainText('Ready');
 
-        // Click Toggle Button
-        await this.toggleinputbutton.click();
+    // Step 2: Verify Input Box 2 is initially hidden
+    await expect(this.inputbox2).toBeHidden();
 
-        // Validate Input Box 2 becomes visible
-        await expect(this.inputbox2).toBeVisible();
+    console.log('PASS: Input Box 2 is initially hidden');
 
-        // Validate status message
-        await expect(this.statusmsg)
-        .toContainText(/Input Box 2 Shown/i);
+    // Step 3: Click Toggle button ONLY ONCE
+    await this.toggleinputbutton.click();
 
-        // Fill Input Box 2
-        await this.inputbox2.fill('Bhatt');
+    // Step 4: Wait for Input Box 2 to become visible
+    await expect(this.inputbox2).toBeVisible({
+        timeout: 10000
+    });
 
-        // Hide Input Box 2 again
-        await this.toggleinputbutton.click();
+    // Step 5: Verify status
+    await expect(this.statusmsg).toContainText(
+        /Input Box 2 Shown/i
+    );
 
-        // Validate hidden status
-        await expect(this.statusmsg)
-            .toContainText(/Input Box 2 hidden/i);
+    console.log('PASS: Input Box 2 is visible');
 
-        // Validate Input Box 2 is hidden
-        await expect(this.inputbox2).toBeHidden();
-    }
+    // Step 6: Fill Input Box 2
+    await this.inputbox2.fill('Bhatt');
+
+    // Step 7: Click Toggle again to hide it
+    await this.toggleinputbutton.click();
+
+    await expect(this.inputbox2).toBeHidden({
+        timeout: 10000
+    });
+
+    await expect(this.statusmsg).toContainText(
+        /Input Box 2 hidden/i
+    );
+
+    console.log('PASS: Input Box 2 is hidden again');
+}
 }
