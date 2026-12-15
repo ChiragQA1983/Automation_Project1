@@ -1,3 +1,4 @@
+
 import { expect } from '@playwright/test';
 
 export default class FormPage
@@ -6,46 +7,89 @@ export default class FormPage
     {
         this.page = page;
 
+        // =========================
         // Text Fields
-        this.name = page.locator("//input[@id='name']");
-        this.email = page.locator("//input[@id='email']");
-        this.phone = page.locator("//input[@id='phone']");
-        this.address = page.locator("//textarea[@id='textarea']");
+        // =========================
 
+        this.name = page.locator("#name");
+        this.email = page.locator("#email");
+        this.phone = page.locator("#phone");
+        this.address = page.locator("#textarea");
+
+        // =========================
         // Gender
-        this.male = page.locator("//input[@id='male']");
-        this.female = page.locator("//input[@id='female']");
+        // =========================
 
+        this.male = page.locator("#male");
+        this.female = page.locator("#female");
+
+        // =========================
         // Days
-        this.monday = page.locator("//input[@id='monday']");
+        // =========================
 
-        // Country Dropdown
-        this.country = page.locator("//select[@id='country']");
+        this.monday = page.locator("#monday");
 
+        // =========================
+        // Dropdowns
+        // =========================
+
+        this.country = page.locator("#country");
+
+        // Multiple Select Dropdowns
+        this.colors = page.getByRole('listbox', {
+            name: 'Colors:'
+        });
+
+        this.sortedList = page.getByRole('listbox', {
+            name: 'Sorted List:'
+        });
+
+        // =========================
         // Date Pickers
-        this.datepicker1 = page.locator("//input[@id='datepicker']");
-        this.datepicker2 = page.locator("//input[@id='txtDate']");
+        // =========================
 
+        this.datepicker1 = page.locator("#datepicker");
+        this.datepicker2 = page.locator("#txtDate");
+
+        // =========================
         // Date Range
-        this.startdate = page.locator("//input[@id='start-date']");
-        this.enddate = page.locator("//input[@id='end-date']");
+        // =========================
 
+        this.startdate = page.locator("#start-date");
+        this.enddate = page.locator("#end-date");
+
+        // =========================
         // Submit Button
-        this.submitbtn = page.locator("//button[@class='submit-btn']");
+        // =========================
 
+        this.submitbtn = page.locator(".submit-btn");
+
+        // =========================
         // Success Message
-        this.successmsg = page.locator("//div[@id='result']");
+        // =========================
+
+        this.successmsg = page.locator("#result");
     }
 
+    // =========================
     // Launch URL
+    // =========================
+
     async goto()
     {
         await this.page.goto(
-            "https://testautomationpractice.blogspot.com/"
+            "https://testautomationpractice.blogspot.com/",
+            {
+                waitUntil: 'domcontentloaded'
+            }
         );
     }
 
-    // Convert Excel Serial Number to JS Date
+    // =========================
+    // Convert Excel Serial Number
+    // to JavaScript Date
+    // =========================
+
     excelDateToJSDate(serial)
     {
         return new Date(
@@ -53,7 +97,10 @@ export default class FormPage
         );
     }
 
+    // =========================
     // Format MM/DD/YYYY
+    // =========================
+
     formatMMDDYYYY(date)
     {
         return (
@@ -63,7 +110,10 @@ export default class FormPage
         );
     }
 
+    // =========================
     // Format DD/MM/YYYY
+    // =========================
+
     formatDDMMYYYY(date)
     {
         return (
@@ -73,7 +123,10 @@ export default class FormPage
         );
     }
 
+    // =========================
     // Format YYYY-MM-DD
+    // =========================
+
     formatYYYYMMDD(date)
     {
         return (
@@ -82,6 +135,10 @@ export default class FormPage
             `${String(date.getDate()).padStart(2, '0')}`
         );
     }
+
+    // =========================
+    // Fill Form Using Excel Data
+    // =========================
 
     async fillForm(data)
     {
@@ -99,7 +156,10 @@ export default class FormPage
         // Fill Address
         await this.address.fill(data.Address);
 
+        // =========================
         // Select Gender
+        // =========================
+
         if(data.Gender?.trim() === "Male")
         {
             await this.male.check();
@@ -109,30 +169,48 @@ export default class FormPage
             await this.female.check();
         }
 
+        // =========================
         // Select Monday Checkbox
+        // =========================
+
         if(data["Days (Weekdays)"]?.trim() === "Monday")
         {
             await this.monday.check();
         }
 
+        // =========================
         // Select Country
+        // =========================
+
         await this.country.selectOption({
-            label: data.Country
+            label: data.Country.trim()
         });
 
+        // =========================
         // Select Color
-        await this.page
-            .locator(
-                `//option[@value='${data.Colors.toLowerCase()}']`
-            )
-            .click();
+        // FIX: Use selectOption()
+        // =========================
 
+        await this.colors.selectOption({
+            label: data.Colors.trim()
+        });
+
+        console.log(
+            `Selected Color: ${data.Colors}`
+        );
+
+        // =========================
         // Select Sorted List Value
-        await this.page
-            .locator(
-                `//option[@value='${data["Sorted List"].toLowerCase()}']`
-            )
-            .click();
+        // FIX: Use selectOption()
+        // =========================
+
+        await this.sortedList.selectOption({
+            label: data["Sorted List"].trim()
+        });
+
+        console.log(
+            `Selected Sorted List: ${data["Sorted List"]}`
+        );
 
         // =========================
         // Date Picker 1
@@ -161,11 +239,9 @@ export default class FormPage
             this.formatDDMMYYYY(date2);
 
         // Remove readonly attribute
-        await this.page.evaluate(() =>
+        await this.datepicker2.evaluate(element =>
         {
-            document
-                .getElementById('txtDate')
-                .removeAttribute('readonly');
+            element.removeAttribute('readonly');
         });
 
         await this.datepicker2.fill(
@@ -219,14 +295,22 @@ export default class FormPage
             `Difference in Days: ${days}`
         );
 
+        // =========================
         // Click Submit Button
+        // =========================
+
         await this.submitbtn.click();
 
-        // Verify Message Visible
-        await expect(this.successmsg)
-            .toBeVisible();
+        // =========================
+        // Verify Success Message
+        // =========================
 
+        await expect(this.successmsg).toBeVisible();
+
+        // =========================
         // Positive Scenario
+        // =========================
+
         if(days > 0)
         {
             await expect(this.successmsg)
@@ -239,7 +323,10 @@ export default class FormPage
             );
         }
 
+        // =========================
         // Negative Scenario
+        // =========================
+
         else
         {
             await expect(this.successmsg)
